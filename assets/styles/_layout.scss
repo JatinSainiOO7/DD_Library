@@ -1,0 +1,164 @@
+// Container
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 $spacing-md;
+  
+  @include tablet-up {
+    padding: 0 $spacing-lg;
+  }
+  
+  @include desktop-up {
+    padding: 0 $spacing-xl;
+  }
+}
+
+// Header
+.header {
+  background-color: $color-white;
+  box-shadow: $shadow-sm;
+  padding: $spacing-md 0;
+  position: sticky;
+  top: 0;
+  z-index: $z-index-sticky;
+  
+  .container {
+    @include flex-between;
+    flex-wrap: wrap;
+    gap: $spacing-md;
+  }
+  
+  &__title {
+    font-size: $font-size-xl;
+    margin: 0;
+    color: $color-primary;
+    
+    @include tablet-up {
+      font-size: $font-size-2xl;
+    }
+  }
+  
+  &__nav {
+    display: flex;
+    gap: $spacing-md;
+    align-items: center;
+  }
+}
+
+// Main Content
+.main {
+  flex: 1;
+  padding: $spacing-xl 0;
+  
+  @include tablet-up {
+    padding: $spacing-2xl 0;
+  }
+}
+
+// Footer
+.footer {
+  background-color: $color-white;
+  border-top: 1px solid $color-gray-200;
+  padding: $spacing-lg 0;
+  margin-top: auto;
+  text-align: center;
+  color: $color-gray-600;
+  font-size: $font-size-sm;
+  
+  p {
+    margin: 0;
+  }
+}
+
+// Grid System
+.grid {
+  display: grid;
+  gap: $spacing-lg;
+  
+  &--2-cols {
+    grid-template-columns: 1fr;
+    
+    @include tablet-up {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  &--3-cols {
+    grid-template-columns: 1fr;
+    
+    @include tablet-up {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @include desktop-up {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  
+  &--4-cols {
+    grid-template-columns: 1fr;
+    
+    @include tablet-up {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @include desktop-up {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+}
+
+// Flex Utilities
+.flex {
+  display: flex;
+  
+  &--center {
+    @include flex-center;
+  }
+  
+  &--between {
+    @include flex-between;
+  }
+  
+  &--column {
+    @include flex-column;
+  }
+  
+  &--wrap {
+    flex-wrap: wrap;
+  }
+  
+  &--gap-sm {
+    gap: $spacing-sm;
+  }
+  
+  &--gap-md {
+    gap: $spacing-md;
+  }
+  
+  &--gap-lg {
+    gap: $spacing-lg;
+  }
+}
+
+// Spacing Utilities
+.mt-sm { margin-top: $spacing-sm; }
+.mt-md { margin-top: $spacing-md; }
+.mt-lg { margin-top: $spacing-lg; }
+.mt-xl { margin-top: $spacing-xl; }
+
+.mb-sm { margin-bottom: $spacing-sm; }
+.mb-md { margin-bottom: $spacing-md; }
+.mb-lg { margin-bottom: $spacing-lg; }
+.mb-xl { margin-bottom: $spacing-xl; }
+
+.pt-sm { padding-top: $spacing-sm; }
+.pt-md { padding-top: $spacing-md; }
+.pt-lg { padding-top: $spacing-lg; }
+.pt-xl { padding-top: $spacing-xl; }
+
+.pb-sm { padding-bottom: $spacing-sm; }
+.pb-md { padding-bottom: $spacing-md; }
+.pb-lg { padding-bottom: $spacing-lg; }
+.pb-xl { padding-bottom: $spacing-xl; }

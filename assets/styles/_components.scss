@@ -1,0 +1,1414 @@
+// Security Disclaimer
+.disclaimer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba($color-black, 0.8);
+  z-index: $z-index-modal;
+  @include flex-center;
+  padding: $spacing-md;
+  
+  &__content {
+    background-color: $color-white;
+    border-radius: $radius-lg;
+    padding: $spacing-xl;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: $shadow-xl;
+  }
+  
+  &__title {
+    color: $color-warning-dark;
+    margin-bottom: $spacing-lg;
+    font-size: $font-size-2xl;
+  }
+  
+  &__list {
+    margin: $spacing-lg 0;
+    
+    li {
+      margin-bottom: $spacing-sm;
+      color: $color-gray-700;
+    }
+  }
+  
+  &__footer {
+    font-weight: $font-weight-medium;
+    color: $color-gray-800;
+  }
+  
+  &__dismiss {
+    @include button-primary;
+    width: 100%;
+    margin-top: $spacing-lg;
+  }
+  
+  &.hidden {
+    display: none;
+  }
+}
+
+// Buttons
+.btn {
+  @include button-base;
+  
+  &--primary {
+    @include button-primary;
+  }
+  
+  &--secondary {
+    @include button-secondary;
+  }
+  
+  &--danger {
+    @include button-danger;
+  }
+  
+  &--success {
+    @include button-base;
+    background-color: $color-success;
+    color: $color-white;
+    
+    &:hover:not(:disabled) {
+      background-color: $color-secondary-dark;
+    }
+  }
+  
+  &--small {
+    padding: $spacing-xs $spacing-md;
+    font-size: $font-size-sm;
+    min-height: auto;
+  }
+  
+  &--large {
+    padding: $spacing-md $spacing-xl;
+    font-size: $font-size-lg;
+  }
+  
+  &--block {
+    width: 100%;
+  }
+}
+
+// Forms
+.form {
+  &__group {
+    margin-bottom: $spacing-lg;
+  }
+  
+  &__label {
+    display: block;
+    font-weight: $font-weight-medium;
+    margin-bottom: $spacing-xs;
+    color: $color-gray-700;
+  }
+  
+  &__input {
+    @include input-base;
+  }
+  
+  &__error {
+    color: $color-danger;
+    font-size: $font-size-sm;
+    margin-top: $spacing-xs;
+    display: block;
+  }
+  
+  &__help {
+    color: $color-gray-600;
+    font-size: $font-size-sm;
+    margin-top: $spacing-xs;
+    display: block;
+  }
+}
+
+// Card
+.card {
+  @include card;
+  
+  &__header {
+    margin-bottom: $spacing-md;
+    padding-bottom: $spacing-md;
+    border-bottom: 1px solid $color-gray-200;
+  }
+  
+  &__title {
+    font-size: $font-size-xl;
+    margin: 0;
+  }
+  
+  &__body {
+    margin-bottom: $spacing-md;
+  }
+  
+  &__footer {
+    margin-top: $spacing-md;
+    padding-top: $spacing-md;
+    border-top: 1px solid $color-gray-200;
+    @include flex-between;
+    gap: $spacing-sm;
+  }
+}
+
+// Toast Notifications
+.toast-container {
+  position: fixed;
+  top: $spacing-xl;
+  right: $spacing-xl;
+  z-index: $z-index-tooltip;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+  max-width: 400px;
+  
+  @include mobile {
+    left: $spacing-md;
+    right: $spacing-md;
+    top: $spacing-md;
+  }
+}
+
+.toast {
+  background-color: $color-white;
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+  padding: $spacing-md;
+  @include animate(all);
+  
+  &--success {
+    border-left: 4px solid $color-success;
+  }
+  
+  &--error {
+    border-left: 4px solid $color-danger;
+  }
+  
+  &--warning {
+    border-left: 4px solid $color-warning;
+  }
+  
+  &--info {
+    border-left: 4px solid $color-info;
+  }
+  
+  &__message {
+    margin: 0;
+    color: $color-gray-800;
+  }
+}
+
+// Badge
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: $spacing-xs $spacing-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  border-radius: $radius-full;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  
+  &--pending {
+    background-color: rgba($color-warning, 0.1);
+    color: $color-warning-dark;
+  }
+  
+  &--active {
+    background-color: rgba($color-primary, 0.1);
+    color: $color-primary-dark;
+  }
+  
+  &--completed {
+    background-color: rgba($color-gray-500, 0.1);
+    color: $color-gray-700;
+  }
+  
+  &--no-show {
+    background-color: rgba($color-danger, 0.1);
+    color: $color-danger-dark;
+  }
+  
+  &--cancelled {
+    background-color: rgba($color-gray-400, 0.1);
+    color: $color-gray-600;
+  }
+}
+
+// Modal (placeholder - will be enhanced by modal.js)
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba($color-black, 0.5);
+  z-index: $z-index-modal-backdrop;
+  @include flex-center;
+  padding: $spacing-md;
+  @include animate(opacity);
+}
+
+.modal {
+  background-color: $color-white;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-xl;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  @include animate(transform);
+  
+  &__header {
+    padding: $spacing-lg;
+    border-bottom: 1px solid $color-gray-200;
+    @include flex-between;
+  }
+  
+  &__title {
+    font-size: $font-size-xl;
+    margin: 0;
+  }
+  
+  &__close {
+    background: none;
+    border: none;
+    font-size: $font-size-2xl;
+    color: $color-gray-500;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    @include flex-center;
+    border-radius: $radius-md;
+    
+    &:hover {
+      background-color: $color-gray-100;
+      color: $color-gray-700;
+    }
+  }
+  
+  &__body {
+    padding: $spacing-lg;
+  }
+  
+  &__footer {
+    padding: $spacing-lg;
+    border-top: 1px solid $color-gray-200;
+    @include flex-between;
+    gap: $spacing-sm;
+  }
+}
+
+// Loading Spinner
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid $color-gray-300;
+  border-top-color: $color-primary;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    border-top-color: $color-gray-300;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Table
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: $color-white;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  box-shadow: $shadow-sm;
+  
+  th,
+  td {
+    padding: $spacing-md;
+    text-align: left;
+    border-bottom: 1px solid $color-gray-200;
+  }
+  
+  th {
+    background-color: $color-gray-50;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-700;
+    font-size: $font-size-sm;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  tbody tr {
+    transition: background-color $transition-fast;
+    
+    &:hover {
+      background-color: $color-gray-50;
+    }
+    
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+  
+  @include mobile {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+// Login Container
+.login-container {
+  min-height: 100vh;
+  @include flex-center;
+  background: linear-gradient(135deg, $color-primary-light 0%, $color-secondary 100%);
+  padding: $spacing-lg;
+}
+
+// Login Card
+.login-card {
+  background-color: $color-white;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-xl;
+  padding: $spacing-xl;
+  max-width: 480px;
+  width: 100%;
+  
+  @include mobile {
+    padding: $spacing-lg;
+    max-width: 100%;
+  }
+  
+  &__header {
+    text-align: center;
+    margin-bottom: $spacing-xl;
+  }
+  
+  &__title {
+    font-size: $font-size-3xl;
+    color: $color-primary;
+    margin: 0 0 $spacing-sm 0;
+    font-weight: $font-weight-bold;
+  }
+  
+  &__subtitle {
+    color: $color-gray-600;
+    margin: 0;
+    font-size: $font-size-base;
+  }
+  
+  &__toggle {
+    text-align: center;
+    margin-top: $spacing-lg;
+    padding-top: $spacing-lg;
+    border-top: 1px solid $color-gray-200;
+    
+    p {
+      margin: 0;
+      color: $color-gray-600;
+      font-size: $font-size-sm;
+    }
+  }
+  
+  &__toggle-link {
+    color: $color-primary;
+    text-decoration: none;
+    font-weight: $font-weight-medium;
+    
+    &:hover {
+      text-decoration: underline;
+    }
+    
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+      border-radius: $radius-sm;
+    }
+  }
+}
+
+// Login Form
+.login-form {
+  .form__group {
+    margin-bottom: $spacing-lg;
+  }
+  
+  .form__label {
+    display: block;
+    font-weight: $font-weight-medium;
+    margin-bottom: $spacing-xs;
+    color: $color-gray-700;
+    font-size: $font-size-sm;
+  }
+  
+  .form__required {
+    color: $color-danger;
+  }
+  
+  .form__input {
+    @include input-base;
+    width: 100%;
+    
+    &:focus {
+      border-color: $color-primary;
+      box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+    }
+    
+    &[aria-invalid="true"] {
+      border-color: $color-danger;
+      
+      &:focus {
+        box-shadow: 0 0 0 3px rgba($color-danger, 0.1);
+      }
+    }
+  }
+  
+  .form__errors {
+    margin-bottom: $spacing-md;
+    min-height: 24px;
+  }
+  
+  .form__error {
+    display: block;
+    color: $color-danger;
+    font-size: $font-size-sm;
+    padding: $spacing-sm $spacing-md;
+    background-color: rgba($color-danger, 0.1);
+    border-left: 3px solid $color-danger;
+    border-radius: $radius-sm;
+    margin-bottom: $spacing-sm;
+  }
+  
+  .form__warning {
+    display: block;
+    color: $color-warning-dark;
+    font-size: $font-size-xs;
+    padding: $spacing-xs $spacing-sm;
+    background-color: rgba($color-warning, 0.1);
+    border-left: 2px solid $color-warning;
+    border-radius: $radius-sm;
+    margin-top: $spacing-xs;
+    line-height: 1.4;
+  }
+  
+  &__hint {
+    margin-top: $spacing-lg;
+    padding: $spacing-md;
+    background-color: $color-gray-50;
+    border-radius: $radius-md;
+    font-size: $font-size-sm;
+    
+    p {
+      margin: $spacing-xs 0;
+      color: $color-gray-700;
+      
+      &:first-child {
+        margin-top: 0;
+      }
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+    
+    code {
+      background-color: $color-white;
+      padding: 2px 6px;
+      border-radius: $radius-sm;
+      font-family: 'Courier New', monospace;
+      font-size: $font-size-xs;
+      color: $color-primary;
+      border: 1px solid $color-gray-200;
+    }
+  }
+  
+  button[type="submit"] {
+    margin-top: $spacing-md;
+    
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}
+
+// Responsive adjustments for login
+@include mobile {
+  .login-container {
+    padding: $spacing-md;
+  }
+  
+  .login-card {
+    &__title {
+      font-size: $font-size-2xl;
+    }
+  }
+  
+  .login-form {
+    .form__input {
+      font-size: 16px; // Prevent zoom on iOS
+    }
+  }
+}
+
+// Touch-friendly button sizes
+@media (hover: none) and (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+    padding: $spacing-sm $spacing-lg;
+  }
+  
+  .login-form {
+    .form__input {
+      min-height: 44px;
+      font-size: 16px;
+    }
+  }
+}
+
+// Dashboard Layout
+.dashboard {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: $color-gray-50;
+  
+  &__header {
+    background-color: $color-white;
+    border-bottom: 1px solid $color-gray-200;
+    padding: $spacing-lg $spacing-xl;
+    @include flex-between;
+    gap: $spacing-md;
+    box-shadow: $shadow-sm;
+    
+    @include mobile {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: $spacing-md;
+    }
+  }
+  
+  &__user-info {
+    flex: 1;
+  }
+  
+  &__greeting {
+    font-size: $font-size-2xl;
+    margin: 0 0 $spacing-xs 0;
+    color: $color-gray-900;
+    
+    @include mobile {
+      font-size: $font-size-xl;
+    }
+  }
+  
+  &__user-details {
+    margin: 0;
+    color: $color-gray-600;
+    font-size: $font-size-sm;
+  }
+  
+  &__actions {
+    display: flex;
+    gap: $spacing-sm;
+    align-items: center;
+    
+    @include mobile {
+      width: 100%;
+      margin-top: $spacing-md;
+      
+      .btn {
+        flex: 1;
+      }
+    }
+  }
+  
+  &__main {
+    flex: 1;
+    padding: $spacing-xl;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    
+    @include mobile {
+      padding: $spacing-md;
+    }
+  }
+  
+  &__section {
+    background-color: $color-white;
+    border-radius: $radius-lg;
+    padding: $spacing-xl;
+    margin-bottom: $spacing-xl;
+    box-shadow: $shadow-sm;
+    @include animate(box-shadow);
+    
+    &:hover {
+      box-shadow: $shadow-md;
+    }
+    
+    @include mobile {
+      padding: $spacing-md;
+      margin-bottom: $spacing-md;
+    }
+    
+    &--seats {
+      // Specific styles for seat section
+      position: relative;
+      overflow: hidden;
+      
+      .seat-map-container {
+        position: relative;
+        min-height: 400px;
+        padding: $spacing-md;
+        background: linear-gradient(135deg, rgba($color-primary, 0.02) 0%, rgba($color-secondary, 0.02) 100%);
+        border-radius: $radius-md;
+        
+        @include mobile {
+          min-height: 300px;
+          padding: $spacing-sm;
+        }
+      }
+    }
+    
+    &--reservations {
+      // Specific styles for reservations section
+      max-height: 800px;
+      overflow-y: auto;
+      
+      @include mobile {
+        max-height: 600px;
+      }
+      
+      // Custom scrollbar
+      &::-webkit-scrollbar {
+        width: 8px;
+      }
+      
+      &::-webkit-scrollbar-track {
+        background: $color-gray-100;
+        border-radius: $radius-full;
+      }
+      
+      &::-webkit-scrollbar-thumb {
+        background: $color-gray-400;
+        border-radius: $radius-full;
+        
+        &:hover {
+          background: $color-gray-500;
+        }
+      }
+      
+      .reservations-container {
+        min-height: 200px;
+      }
+    }
+  }
+}
+
+// Section Header
+.section {
+  &__header {
+    margin-bottom: $spacing-lg;
+    padding-bottom: $spacing-md;
+    border-bottom: 2px solid $color-gray-200;
+    @include flex-between;
+    align-items: center;
+  }
+  
+  &__title {
+    font-size: $font-size-xl;
+    margin: 0;
+    color: $color-gray-900;
+    font-weight: $font-weight-semibold;
+    
+    @include mobile {
+      font-size: $font-size-lg;
+    }
+  }
+  
+  &__actions {
+    display: flex;
+    gap: $spacing-sm;
+  }
+}
+
+// Seat Map Container
+.seat-map-container {
+  min-height: 400px;
+  
+  @include mobile {
+    min-height: 300px;
+  }
+}
+
+// Reservations Container
+.reservations-container {
+  min-height: 200px;
+}
+
+// Reservation List
+.reservation-list {
+  &__section {
+    margin-bottom: $spacing-xl;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+  
+  &__section-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-700;
+    margin: 0 0 $spacing-md 0;
+    padding-bottom: $spacing-sm;
+    border-bottom: 1px solid $color-gray-200;
+  }
+  
+  &__empty {
+    text-align: center;
+    padding: $spacing-3xl $spacing-lg;
+    color: $color-gray-500;
+  }
+  
+  &__empty-icon {
+    font-size: $font-size-4xl;
+    margin-bottom: $spacing-md;
+  }
+  
+  &__empty-text {
+    font-size: $font-size-lg;
+    color: $color-gray-600;
+  }
+}
+
+// Reservation Card
+.reservation-card {
+  background-color: $color-white;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  @include animate(all);
+  
+  &:hover {
+    box-shadow: $shadow-md;
+  }
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  &--pending {
+    border-left: 4px solid $color-warning;
+  }
+  
+  &--active {
+    border-left: 4px solid $color-primary;
+  }
+  
+  &--completed {
+    border-left: 4px solid $color-gray-400;
+    opacity: 0.8;
+  }
+  
+  &--no-show {
+    border-left: 4px solid $color-danger;
+    opacity: 0.8;
+  }
+  
+  &--cancelled {
+    border-left: 4px solid $color-gray-300;
+    opacity: 0.7;
+  }
+  
+  &__header {
+    @include flex-between;
+    margin-bottom: $spacing-md;
+    gap: $spacing-md;
+    
+    @include mobile {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  
+  &__seat-info {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-900;
+  }
+  
+  &__zone {
+    font-size: $font-size-sm;
+    color: $color-gray-600;
+    margin-top: $spacing-xs;
+  }
+  
+  &__time {
+    margin-bottom: $spacing-sm;
+    font-size: $font-size-sm;
+    color: $color-gray-700;
+    
+    &:last-of-type {
+      margin-bottom: $spacing-md;
+    }
+  }
+  
+  &__time-label {
+    font-weight: $font-weight-medium;
+    color: $color-gray-600;
+    margin-right: $spacing-xs;
+  }
+  
+  &__time-value {
+    color: $color-gray-900;
+  }
+  
+  &__actions {
+    display: flex;
+    gap: $spacing-sm;
+    padding-top: $spacing-md;
+    border-top: 1px solid $color-gray-200;
+    
+    @include mobile {
+      flex-direction: column;
+      
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+}
+
+// Reservation Form (in modal)
+.reservation-form {
+  &__seat-info {
+    background-color: $color-gray-50;
+    padding: $spacing-md;
+    border-radius: $radius-md;
+    margin-bottom: $spacing-lg;
+    
+    p {
+      margin: $spacing-xs 0;
+      color: $color-gray-700;
+      
+      &:first-child {
+        margin-top: 0;
+      }
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+    
+    strong {
+      color: $color-gray-900;
+      font-weight: $font-weight-semibold;
+    }
+  }
+}
+
+// Responsive Grid Layout for Dashboard
+@include tablet {
+  .dashboard {
+    &__main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: $spacing-xl;
+    }
+    
+    &__section {
+      margin-bottom: 0;
+      
+      &--seats {
+        grid-column: 1 / -1;
+      }
+      
+      &--reservations {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}
+
+@include desktop {
+  .dashboard {
+    &__main {
+      grid-template-columns: 2fr 1fr;
+    }
+    
+    &__section {
+      &--seats {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      
+      &--reservations {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+  }
+}
+
+// Admin Dashboard
+.admin-dashboard {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: $color-gray-50;
+  
+  &__header {
+    background-color: $color-white;
+    border-bottom: 1px solid $color-gray-200;
+    padding: $spacing-lg $spacing-xl;
+    @include flex-between;
+    gap: $spacing-md;
+    box-shadow: $shadow-sm;
+    
+    @include mobile {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: $spacing-md;
+    }
+  }
+  
+  &__title-section {
+    flex: 1;
+  }
+  
+  &__title {
+    font-size: $font-size-2xl;
+    margin: 0 0 $spacing-xs 0;
+    color: $color-gray-900;
+    
+    @include mobile {
+      font-size: $font-size-xl;
+    }
+  }
+  
+  &__subtitle {
+    margin: 0;
+    color: $color-gray-600;
+    font-size: $font-size-sm;
+  }
+  
+  &__actions {
+    display: flex;
+    gap: $spacing-sm;
+    align-items: center;
+    
+    @include mobile {
+      width: 100%;
+      margin-top: $spacing-md;
+    }
+  }
+  
+  &__nav {
+    background-color: $color-white;
+    border-bottom: 2px solid $color-gray-200;
+    display: flex;
+    gap: $spacing-xs;
+    padding: 0 $spacing-xl;
+    overflow-x: auto;
+    
+    @include mobile {
+      padding: 0 $spacing-md;
+    }
+  }
+  
+  &__nav-item {
+    background: none;
+    border: none;
+    padding: $spacing-md $spacing-lg;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    color: $color-gray-600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    @include animate(all);
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    white-space: nowrap;
+    
+    &:hover {
+      color: $color-primary;
+      background-color: $color-gray-50;
+    }
+    
+    &--active {
+      color: $color-primary;
+      border-bottom-color: $color-primary;
+    }
+    
+    @include mobile {
+      padding: $spacing-sm $spacing-md;
+      font-size: $font-size-sm;
+    }
+  }
+  
+  &__main {
+    flex: 1;
+    padding: $spacing-xl;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    
+    @include mobile {
+      padding: $spacing-md;
+    }
+  }
+}
+
+// Nav Item
+.nav-item {
+  &__icon {
+    font-size: $font-size-lg;
+  }
+  
+  &__label {
+    @include mobile {
+      display: none;
+    }
+  }
+}
+
+// Admin Section
+.admin-section {
+  background-color: $color-white;
+  border-radius: $radius-lg;
+  padding: $spacing-xl;
+  box-shadow: $shadow-sm;
+  
+  @include mobile {
+    padding: $spacing-md;
+  }
+  
+  &__header {
+    @include flex-between;
+    margin-bottom: $spacing-xl;
+    padding-bottom: $spacing-md;
+    border-bottom: 2px solid $color-gray-200;
+    gap: $spacing-md;
+    
+    @include mobile {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    h2 {
+      font-size: $font-size-xl;
+      margin: 0;
+      color: $color-gray-900;
+      
+      @include mobile {
+        font-size: $font-size-lg;
+      }
+    }
+  }
+}
+
+// Admin Form
+.admin-form {
+  max-width: 600px;
+  
+  &--settings {
+    max-width: 800px;
+  }
+  
+  .form__group {
+    margin-bottom: $spacing-lg;
+  }
+  
+  .form__label {
+    display: block;
+    font-weight: $font-weight-medium;
+    margin-bottom: $spacing-xs;
+    color: $color-gray-700;
+    font-size: $font-size-sm;
+  }
+  
+  .form__required {
+    color: $color-danger;
+  }
+  
+  .form__input,
+  select.form__input {
+    @include input-base;
+    width: 100%;
+    
+    &:focus {
+      border-color: $color-primary;
+      box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+    }
+  }
+  
+  .form__help {
+    display: block;
+    color: $color-gray-600;
+    font-size: $font-size-xs;
+    margin-top: $spacing-xs;
+  }
+  
+  .form__actions {
+    margin-top: $spacing-xl;
+    padding-top: $spacing-lg;
+    border-top: 1px solid $color-gray-200;
+  }
+}
+
+// Table Container
+.table-container {
+  overflow-x: auto;
+  margin-top: $spacing-lg;
+  border-radius: $radius-md;
+  border: 1px solid $color-gray-200;
+}
+
+// Data Cards
+.data-card {
+  background-color: $color-white;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-lg;
+  padding: $spacing-xl;
+  margin-bottom: $spacing-lg;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  &--danger {
+    border-color: $color-danger;
+    background-color: rgba($color-danger, 0.02);
+  }
+  
+  &__title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    margin: 0 0 $spacing-sm 0;
+    color: $color-gray-900;
+  }
+  
+  &__description {
+    color: $color-gray-600;
+    margin: 0 0 $spacing-md 0;
+    font-size: $font-size-sm;
+  }
+  
+  &__warning {
+    color: $color-warning-dark;
+    background-color: rgba($color-warning, 0.1);
+    padding: $spacing-sm $spacing-md;
+    border-radius: $radius-sm;
+    border-left: 3px solid $color-warning;
+    margin: $spacing-md 0;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+  }
+  
+  .btn {
+    margin-top: $spacing-md;
+  }
+}
+
+// Loading State
+.loading {
+  text-align: center;
+  padding: $spacing-3xl;
+  color: $color-gray-500;
+  font-size: $font-size-lg;
+}
+
+// Error State
+.error {
+  color: $color-danger;
+  text-align: center;
+  padding: $spacing-xl;
+  background-color: rgba($color-danger, 0.1);
+  border-radius: $radius-md;
+  border: 1px solid $color-danger;
+}
+
+// Badge variations for admin
+.badge {
+  &--student {
+    background-color: rgba($color-info, 0.1);
+    color: darken($color-info, 20%);
+  }
+  
+  &--admin {
+    background-color: rgba($color-warning, 0.1);
+    color: $color-warning-dark;
+  }
+  
+  &--owner {
+    background-color: rgba($color-primary, 0.1);
+    color: $color-primary-dark;
+  }
+  
+  &--inactive {
+    background-color: rgba($color-gray-400, 0.1);
+    color: $color-gray-600;
+  }
+  
+  &--available {
+    background-color: rgba($color-success, 0.1);
+    color: darken($color-success, 20%);
+  }
+  
+  &--reserved {
+    background-color: rgba($color-warning, 0.1);
+    color: $color-warning-dark;
+  }
+  
+  &--occupied {
+    background-color: rgba($color-primary, 0.1);
+    color: $color-primary-dark;
+  }
+  
+  &--maintenance {
+    background-color: rgba($color-gray-500, 0.1);
+    color: $color-gray-700;
+  }
+}
+
+// Responsive adjustments for admin
+@include mobile {
+  .admin-dashboard {
+    &__nav-item {
+      .nav-item__label {
+        display: inline;
+      }
+    }
+  }
+  
+  .table {
+    font-size: $font-size-sm;
+    
+    th,
+    td {
+      padding: $spacing-sm;
+    }
+  }
+  
+  .data-card {
+    padding: $spacing-md;
+  }
+}
+
+// Error Container
+.error-container {
+  text-align: center;
+  padding: $spacing-3xl;
+  max-width: 600px;
+  margin: $spacing-3xl auto;
+  background-color: $color-white;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-xl;
+  
+  .error-icon {
+    font-size: 4rem;
+    margin-bottom: $spacing-lg;
+  }
+  
+  h2 {
+    color: $color-danger;
+    margin-bottom: $spacing-md;
+  }
+  
+  p {
+    color: $color-gray-700;
+    margin-bottom: $spacing-xl;
+  }
+}
+
+// Table Actions
+.table__actions {
+  display: flex;
+  gap: $spacing-xs;
+  flex-wrap: wrap;
+  
+  .btn {
+    white-space: nowrap;
+  }
+}
+
+// User Management Table
+.table--users {
+  font-size: $font-size-sm;
+  
+  th,
+  td {
+    padding: $spacing-sm $spacing-md;
+  }
+  
+  @include mobile {
+    font-size: $font-size-xs;
+    
+    th,
+    td {
+      padding: $spacing-xs $spacing-sm;
+    }
+  }
+}
+
+// Payment Status Badges
+.badge {
+  &--paid {
+    background-color: rgba($color-success, 0.1);
+    color: darken($color-success, 20%);
+  }
+  
+  &--pending {
+    background-color: rgba($color-warning, 0.1);
+    color: $color-warning-dark;
+  }
+  
+  &--overdue {
+    background-color: rgba($color-danger, 0.1);
+    color: $color-danger-dark;
+  }
+}
+
+// Table Actions
+.table__actions {
+  display: flex;
+  gap: $spacing-xs;
+  align-items: center;
+  
+  .btn {
+    white-space: nowrap;
+  }
+}
+
+// Icon Buttons
+.btn--icon {
+  padding: $spacing-xs;
+  min-width: auto;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  
+  span {
+    font-size: $font-size-lg;
+    line-height: 1;
+  }
+  
+  &:hover {
+    transform: scale(1.1);
+  }
+}

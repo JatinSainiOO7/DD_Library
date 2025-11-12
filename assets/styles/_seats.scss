@@ -1,0 +1,347 @@
+// Seat Map and Seat Components
+
+// Seat Map Container
+.seat-map {
+  background-color: $color-white;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-md;
+  
+  &__header {
+    margin-bottom: $spacing-lg;
+    @include flex-between;
+    flex-wrap: wrap;
+    gap: $spacing-md;
+  }
+  
+  &__title {
+    font-size: $font-size-xl;
+    margin: 0;
+  }
+  
+  &__legend {
+    display: flex;
+    gap: $spacing-md;
+    flex-wrap: wrap;
+  }
+}
+
+// Legend Item
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-sm;
+  
+  &__indicator {
+    width: 20px;
+    height: 20px;
+    border-radius: $radius-sm;
+    border: 2px solid $color-gray-300;
+  }
+  
+  &--available .legend-item__indicator {
+    background-color: $color-seat-available;
+    border-color: darken($color-seat-available, 10%);
+  }
+  
+  &--reserved .legend-item__indicator {
+    background-color: $color-seat-reserved;
+    border-color: darken($color-seat-reserved, 10%);
+  }
+  
+  &--occupied .legend-item__indicator {
+    background-color: $color-seat-occupied;
+    border-color: darken($color-seat-occupied, 10%);
+  }
+  
+  &--maintenance .legend-item__indicator {
+    background-color: $color-seat-maintenance;
+    border-color: darken($color-seat-maintenance, 10%);
+  }
+  
+  &--no-show .legend-item__indicator {
+    background-color: $color-seat-no-show;
+    border-color: darken($color-seat-no-show, 10%);
+  }
+}
+
+// Seat Grid
+.seat-grid {
+  display: grid;
+  gap: $spacing-md;
+  margin-top: $spacing-lg;
+  justify-content: center;
+  
+  // Dynamic grid columns will be set via inline style
+  // based on max x-coordinate
+  
+  @include mobile {
+    gap: $spacing-sm;
+  }
+}
+
+// Zone Section
+.zone-section {
+  margin-bottom: $spacing-2xl;
+  
+  &__title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-700;
+    margin-bottom: $spacing-md;
+    padding-bottom: $spacing-sm;
+    border-bottom: 2px solid $color-gray-200;
+  }
+}
+
+// Individual Seat
+.seat {
+  width: 60px;
+  height: 60px;
+  border-radius: $radius-md;
+  border: 2px solid $color-gray-300;
+  @include flex-center;
+  flex-direction: column;
+  cursor: pointer;
+  @include animate(all);
+  position: relative;
+  
+  @include mobile {
+    width: 50px;
+    height: 50px;
+    font-size: $font-size-sm;
+  }
+  
+  &__label {
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-sm;
+  }
+  
+  &__status {
+    font-size: $font-size-xs;
+    margin-top: $spacing-xs;
+    @include sr-only; // Hide visually but keep for screen readers
+  }
+  
+  // Status-based styling
+  &--available {
+    background-color: $color-seat-available;
+    border-color: darken($color-seat-available, 10%);
+    color: $color-white;
+    
+    &:hover {
+      background-color: darken($color-seat-available, 5%);
+      transform: scale(1.05);
+      box-shadow: $shadow-md;
+    }
+    
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+  
+  &--reserved {
+    background-color: $color-seat-reserved;
+    border-color: darken($color-seat-reserved, 10%);
+    color: $color-white;
+    cursor: not-allowed;
+    
+    &:hover {
+      background-color: darken($color-seat-reserved, 5%);
+    }
+  }
+  
+  &--occupied {
+    background-color: $color-seat-occupied;
+    border-color: darken($color-seat-occupied, 10%);
+    color: $color-white;
+    cursor: not-allowed;
+    
+    &:hover {
+      background-color: darken($color-seat-occupied, 5%);
+    }
+  }
+  
+  &--maintenance {
+    background-color: $color-seat-maintenance;
+    border-color: darken($color-seat-maintenance, 10%);
+    color: $color-white;
+    cursor: not-allowed;
+    opacity: 0.7;
+    
+    &::after {
+      content: '🔧';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: $font-size-xs;
+    }
+  }
+  
+  &--no-show {
+    background-color: $color-seat-no-show;
+    border-color: darken($color-seat-no-show, 10%);
+    color: $color-white;
+    cursor: not-allowed;
+  }
+  
+  // Selected state (for admin editing)
+  &--selected {
+    box-shadow: 0 0 0 3px $color-primary;
+    transform: scale(1.05);
+  }
+  
+  // Focus state for accessibility
+  @include focus-visible;
+}
+
+// Reservation Card
+.reservation-card {
+  @include card;
+  margin-bottom: $spacing-md;
+  
+  &__header {
+    @include flex-between;
+    margin-bottom: $spacing-sm;
+  }
+  
+  &__seat-info {
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-lg;
+    color: $color-gray-900;
+  }
+  
+  &__zone {
+    font-size: $font-size-sm;
+    color: $color-gray-600;
+    margin-top: $spacing-xs;
+  }
+  
+  &__time {
+    margin: $spacing-md 0;
+    
+    &-label {
+      font-size: $font-size-sm;
+      color: $color-gray-600;
+      margin-right: $spacing-xs;
+    }
+    
+    &-value {
+      font-weight: $font-weight-medium;
+      color: $color-gray-900;
+    }
+  }
+  
+  &__actions {
+    @include flex-between;
+    gap: $spacing-sm;
+    margin-top: $spacing-md;
+    
+    @include mobile {
+      flex-direction: column;
+      
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+  
+  // Status-specific styling
+  &--pending {
+    border-left: 4px solid $color-warning;
+  }
+  
+  &--active {
+    border-left: 4px solid $color-primary;
+  }
+  
+  &--completed {
+    border-left: 4px solid $color-gray-400;
+    opacity: 0.8;
+  }
+  
+  &--no-show {
+    border-left: 4px solid $color-danger;
+    opacity: 0.8;
+  }
+  
+  &--cancelled {
+    border-left: 4px solid $color-gray-400;
+    opacity: 0.6;
+  }
+}
+
+// Reservation List
+.reservation-list {
+  &__empty {
+    text-align: center;
+    padding: $spacing-2xl;
+    color: $color-gray-500;
+    
+    &-icon {
+      font-size: $font-size-4xl;
+      margin-bottom: $spacing-md;
+    }
+    
+    &-text {
+      font-size: $font-size-lg;
+    }
+  }
+  
+  &__section {
+    margin-bottom: $spacing-xl;
+    
+    &-title {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-semibold;
+      color: $color-gray-700;
+      margin-bottom: $spacing-md;
+      padding-bottom: $spacing-sm;
+      border-bottom: 1px solid $color-gray-200;
+    }
+  }
+}
+
+// Reservation Modal
+.reservation-modal {
+  &__time-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $spacing-md;
+    margin: $spacing-lg 0;
+    
+    @include mobile {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  &__duration {
+    background-color: $color-gray-50;
+    padding: $spacing-md;
+    border-radius: $radius-md;
+    margin: $spacing-md 0;
+    
+    &-label {
+      font-size: $font-size-sm;
+      color: $color-gray-600;
+      margin-bottom: $spacing-xs;
+    }
+    
+    &-value {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-semibold;
+      color: $color-primary;
+    }
+  }
+  
+  &__warning {
+    background-color: rgba($color-warning, 0.1);
+    border-left: 4px solid $color-warning;
+    padding: $spacing-md;
+    border-radius: $radius-md;
+    margin: $spacing-md 0;
+    font-size: $font-size-sm;
+    color: $color-gray-700;
+  }
+}

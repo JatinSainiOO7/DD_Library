@@ -1,0 +1,10 @@
+// Main SCSS Entry Point
+// Import order matters - variables and mixins first, then base, layout, components, utilities
+
+@import 'variables';
+@import 'mixins';
+@import 'base';
+@import 'layout';
+@import 'components';
+@import 'seats';
+@import 'utilities';

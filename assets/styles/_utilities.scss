@@ -1,0 +1,92 @@
+// Display Utilities
+.hidden {
+  display: none !important;
+}
+
+.visible {
+  display: block !important;
+}
+
+// Text Utilities
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-truncate {
+  @include truncate;
+}
+
+// Color Utilities
+.text-primary {
+  color: $color-primary;
+}
+
+.text-secondary {
+  color: $color-gray-600;
+}
+
+.text-success {
+  color: $color-success;
+}
+
+.text-danger {
+  color: $color-danger;
+}
+
+.text-warning {
+  color: $color-warning;
+}
+
+.text-muted {
+  color: $color-gray-500;
+}
+
+// Background Utilities
+.bg-white {
+  background-color: $color-white;
+}
+
+.bg-gray {
+  background-color: $color-gray-100;
+}
+
+.bg-primary {
+  background-color: $color-primary;
+  color: $color-white;
+}
+
+// Width Utilities
+.w-full {
+  width: 100%;
+}
+
+.w-auto {
+  width: auto;
+}
+
+// Responsive Utilities
+@include mobile {
+  .mobile-hidden {
+    display: none !important;
+  }
+}
+
+@include tablet-up {
+  .tablet-hidden {
+    display: none !important;
+  }
+}
+
+@include desktop-up {
+  .desktop-hidden {
+    display: none !important;
+  }
+}

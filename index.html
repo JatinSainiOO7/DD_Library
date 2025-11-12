@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Library Seat Reservation System - A demo application for managing library seat bookings">
+    <title>DD_Library - Seat Management System</title>
+    <link rel="stylesheet" href="assets/styles/main.css">
+</head>
+<body>
+    <!-- Security Disclaimer -->
+    <div id="security-disclaimer" class="disclaimer" role="alert" aria-live="polite">
+        <div class="disclaimer__content">
+            <h2 class="disclaimer__title">⚠️ DEMO APPLICATION NOTICE</h2>
+            <p>This is a demonstration application that stores all data locally in your browser.</p>
+            <ul class="disclaimer__list">
+                <li>Passwords are stored in plaintext (not encrypted)</li>
+                <li>Data is not synchronized or backed up</li>
+                <li>Do not use real passwords or sensitive information</li>
+                <li>This application is for demonstration purposes only</li>
+            </ul>
+            <p class="disclaimer__footer">For production use, implement proper authentication, encryption, and server-side storage.</p>
+            <button id="dismiss-disclaimer" class="disclaimer__dismiss" aria-label="Dismiss security notice">
+                I Understand
+            </button>
+        </div>
+    </div>
+
+    <!-- Skip Navigation Link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header -->
+    <header role="banner" class="header">
+        <div class="container">
+            <h1 class="header__title">DD_Library</h1>
+            <nav role="navigation" aria-label="Main navigation" class="header__nav" id="main-nav">
+                <!-- Navigation will be populated by JavaScript -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main role="main" id="main-content" class="main">
+        <div class="container">
+            <!-- Content will be dynamically loaded here -->
+            <div id="app-content"></div>
+        </div>
+    </main>
+
+    <!-- Status Messages (ARIA Live Region) -->
+    <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" id="status-message"></div>
+    
+    <!-- Error Messages (ARIA Live Region) -->
+    <div role="alert" aria-live="assertive" class="sr-only" id="error-message"></div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Modal Container -->
+    <div id="modal-container"></div>
+
+    <!-- Footer -->
+    <footer role="contentinfo" class="footer">
+        <div class="container">
+            <p>&copy; 2025 DD_Library - Seat Management System</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script type="module" src="assets/scripts/main.js"></script>
+</body>
+</html>
