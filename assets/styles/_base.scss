@@ -23,6 +23,10 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  
+  // CSS Custom Properties for RGB values
+  --color-primary-rgb: 37, 99, 235;
+  --color-secondary-rgb: 16, 185, 129;
 }
 
 // Typography

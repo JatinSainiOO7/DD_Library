@@ -81,6 +81,23 @@ class ReservationService {
         };
       }
 
+      // Check if user already has an active or pending reservation
+      const userReservations = await reservationRepository.findByUserId(userId);
+      const existingReservation = userReservations.find(
+        res => res.status === 'active' || res.status === 'pending'
+      );
+
+      if (existingReservation) {
+        return {
+          success: false,
+          error: {
+            code: 'RES_003',
+            message: 'Already have a reservation',
+            details: 'You can only have one seat at a time. Please complete or cancel your existing reservation first.'
+          }
+        };
+      }
+
       // Check for overlapping reservations
       const overlapping = await reservationRepository.findOverlapping(seatId, start, end);
       
@@ -96,23 +113,28 @@ class ReservationService {
         };
       }
 
-      // Create the reservation
+      // Create the reservation with pending status (awaiting admin approval)
       const reservationId = await reservationRepository.create({
         userId,
         seatId,
         start,
         end,
-        status: 'pending'
+        status: 'pending',
+        paymentVerified: false,
+        approvedBy: null,
+        approvedAt: null
       });
 
-      // Update seat status to reserved
-      await seatRepository.update(seatId, { status: 'reserved' });
+      // Note: Seat status is NOT updated until admin approves the reservation
 
-      console.log('Reservation created:', reservationId);
+      console.log('Reservation request created (pending approval):', reservationId);
 
       return {
         success: true,
-        data: { reservationId }
+        data: { 
+          reservationId,
+          message: 'Reservation request submitted. Awaiting admin approval and payment verification.'
+        }
       };
 
     } catch (error) {
@@ -419,7 +441,7 @@ class ReservationService {
           details: error.details || error.message
         }
       };
-    }
+     }
   }
 }
 

@@ -182,7 +182,10 @@ class SeatGrid {
     const seatEl = document.createElement('button');
     seatEl.className = `seat seat--${seat.status}`;
     seatEl.setAttribute('data-seat-id', seat.id);
-    seatEl.setAttribute('aria-label', `Seat ${seat.label}, ${seat.status}`);
+    
+    // Show custom name in aria-label if available
+    const displayName = seat.customName ? `${seat.customName} (${seat.label})` : `Seat ${seat.label}`;
+    seatEl.setAttribute('aria-label', `${displayName}, ${seat.status}`);
     seatEl.style.gridColumn = seat.x + 1;
     seatEl.style.gridRow = seat.y + 1;
 
@@ -196,6 +199,15 @@ class SeatGrid {
     label.className = 'seat__label';
     label.textContent = seat.label;
     seatEl.appendChild(label);
+
+    // Show custom name if available
+    if (seat.customName && seat.status === 'occupied') {
+      const customName = document.createElement('span');
+      customName.className = 'seat__custom-name';
+      customName.textContent = seat.customName;
+      customName.title = seat.customName; // Tooltip for long names
+      seatEl.appendChild(customName);
+    }
 
     const status = document.createElement('span');
     status.className = 'seat__status';

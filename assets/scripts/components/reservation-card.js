@@ -9,9 +9,10 @@ class ReservationCard {
    * @param {Object} reservation Reservation object
    * @param {Object} seat Seat object
    * @param {Object} handlers Event handlers {onCheckIn, onCheckOut, onCancel}
+   * @param {number} monthlyFee Global monthly fee from settings
    * @returns {HTMLElement} Card element
    */
-  render(reservation, seat, handlers = {}) {
+  render(reservation, seat, handlers = {}, monthlyFee = 600) {
     const card = document.createElement('div');
     card.className = `reservation-card reservation-card--${reservation.status}`;
     card.setAttribute('data-reservation-id', reservation.id);
@@ -23,23 +24,49 @@ class ReservationCard {
     const seatInfo = document.createElement('div');
     const seatLabel = document.createElement('div');
     seatLabel.className = 'reservation-card__seat-info';
-    seatLabel.textContent = `Seat ${seat?.label || 'Unknown'}`;
+    
+    // Show custom name if available, otherwise show seat label
+    if (seat?.customName) {
+      seatLabel.innerHTML = `
+        <strong>${seat.customName}</strong>
+        <small style="display: block; color: var(--color-text-secondary); font-size: 0.85em; margin-top: 2px;">
+          (Seat ${seat.label})
+        </small>
+      `;
+    } else {
+      seatLabel.textContent = `Seat ${seat?.label || 'Unknown'}`;
+    }
     seatInfo.appendChild(seatLabel);
 
-    // Show monthly fee if available
-    if (seat?.monthlyFee) {
-      const fee = document.createElement('div');
-      fee.className = 'reservation-card__fee';
-      fee.textContent = `₹${seat.monthlyFee}/month`;
-      seatInfo.appendChild(fee);
+    // Show monthly fee
+    const fee = document.createElement('div');
+    fee.className = 'reservation-card__fee';
+    fee.textContent = `₹${monthlyFee}/month`;
+    seatInfo.appendChild(fee);
+
+    // Status badges container
+    const badgesContainer = document.createElement('div');
+    badgesContainer.className = 'reservation-card__badges';
+    
+    // Check if reservation is approved (assigned)
+    const isAssigned = reservation.status === 'pending' && reservation.paymentVerified && reservation.approvedBy;
+    
+    if (isAssigned) {
+      // Show only "Assigned" badge when approved
+      const assignedBadge = document.createElement('span');
+      assignedBadge.className = 'badge badge--assigned';
+      assignedBadge.innerHTML = '✓ Assigned';
+      badgesContainer.appendChild(assignedBadge);
+    } else {
+      // Show regular status badge for other states
+      const badge = document.createElement('span');
+      badge.className = `badge badge--${reservation.status}`;
+      badge.textContent = this.formatStatus(reservation.status);
+      badgesContainer.appendChild(badge);
     }
 
-    const badge = document.createElement('span');
-    badge.className = `badge badge--${reservation.status}`;
-    badge.textContent = this.formatStatus(reservation.status);
-
     header.appendChild(seatInfo);
-    header.appendChild(badge);
+    header.appendChild(badgesContainer);
     card.appendChild(header);
 
     // Time information
@@ -83,6 +110,23 @@ class ReservationCard {
       card.appendChild(checkOutTime);
     }
 
+    // Show approval info if approved
+    if (reservation.status === 'pending' && reservation.paymentVerified && reservation.approvedBy && reservation.approvedAt) {
+      const approvalInfo = document.createElement('div');
+      approvalInfo.className = 'reservation-card__approval-info';
+      approvalInfo.innerHTML = `
+        <div class="approval-message">
+          <span class="approval-icon">✓</span>
+          <div class="approval-text">
+            <strong>Seat Assigned!</strong>
+            <span>Approved on ${this.formatDateTime(reservation.approvedAt)}</span>
+            <span class="approval-note">You can now check in to activate your seat.</span>
+          </div>
+        </div>
+      `;
+      card.appendChild(approvalInfo);
+    }
+
     // Action buttons
     const actions = this.createActions(reservation, handlers);
     if (actions) {
@@ -121,6 +165,19 @@ class ReservationCard {
 
     // Check-out button (for active reservations)
     if (reservation.status === 'active') {
+      // Custom name button
+      if (handlers.onSetCustomName) {
+        const customNameBtn = document.createElement('button');
+        customNameBtn.className = 'btn btn--secondary btn--small';
+        customNameBtn.innerHTML = '✏️ Name';
+        customNameBtn.setAttribute('aria-label', 'Set custom seat name');
+        customNameBtn.addEventListener('click', () => {
+          handlers.onSetCustomName(reservation.seatId, reservation.seat?.customName);
+        });
+        actions.appendChild(customNameBtn);
+        hasActions = true;
+      }
+
       const checkOutBtn = document.createElement('button');
       checkOutBtn.className = 'btn btn--primary';
       checkOutBtn.textContent = 'Check Out';
@@ -201,8 +258,9 @@ class ReservationCard {
    * @param {Array} reservations Array of reservations with seat data
    * @param {HTMLElement} container Container element
    * @param {Object} handlers Event handlers
+   * @param {number} monthlyFee Global monthly fee from settings
    */
-  renderList(reservations, container, handlers = {}) {
+  renderList(reservations, container, handlers = {}, monthlyFee = 600) {
     container.innerHTML = '';
 
     if (!reservations || reservations.length === 0) {
@@ -239,7 +297,7 @@ class ReservationCard {
         section.appendChild(sectionTitle);
 
         grouped[key].forEach(reservation => {
-          const card = this.render(reservation, reservation.seat, handlers);
+          const card = this.render(reservation, reservation.seat, handlers, monthlyFee);
           section.appendChild(card);
         });
 

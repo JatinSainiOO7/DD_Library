@@ -5,6 +5,7 @@
 
 import authService from '../services/auth-service.js';
 import reservationService from '../services/reservation-service.js';
+import adminService from '../services/admin-service.js';
 import seatRepository from '../repositories/seat-repository.js';
 import SeatGrid from '../components/seat-grid.js';
 import ReservationCard from '../components/reservation-card.js';
@@ -43,68 +44,74 @@ class StudentDashboardController {
    * Render the dashboard
    */
   async render() {
-    this.container.innerHTML = '';
+    try {
+      this.container.innerHTML = '';
 
-    // Create dashboard layout
-    const dashboard = document.createElement('div');
-    dashboard.className = 'dashboard';
+      // Create dashboard layout
+      const dashboard = document.createElement('div');
+      dashboard.className = 'dashboard';
 
-    // Create header
-    const header = this.createHeader();
-    dashboard.appendChild(header);
+      // Create header
+      const header = this.createHeader();
+      dashboard.appendChild(header);
 
-    // Create main content area
-    const main = document.createElement('div');
-    main.className = 'dashboard__main';
+      // Create main content area
+      const main = document.createElement('div');
+      main.className = 'dashboard__main';
 
-    // Create seat map section
-    const seatSection = document.createElement('section');
-    seatSection.className = 'dashboard__section dashboard__section--seats';
-    
-    const seatHeader = document.createElement('div');
-    seatHeader.className = 'section__header';
-    
-    const seatTitle = document.createElement('h2');
-    seatTitle.className = 'section__title';
-    seatTitle.textContent = 'Available Seats';
-    seatHeader.appendChild(seatTitle);
-    
-    seatSection.appendChild(seatHeader);
-    
-    const seatMapContainer = document.createElement('div');
-    seatMapContainer.id = 'seat-map-container';
-    seatMapContainer.className = 'seat-map-container';
-    seatSection.appendChild(seatMapContainer);
+      // Create seat map section
+      const seatSection = document.createElement('section');
+      seatSection.className = 'dashboard__section dashboard__section--seats';
+      
+      const seatHeader = document.createElement('div');
+      seatHeader.className = 'section__header';
+      
+      const seatTitle = document.createElement('h2');
+      seatTitle.className = 'section__title';
+      seatTitle.textContent = 'Available Seats';
+      seatHeader.appendChild(seatTitle);
+      
+      seatSection.appendChild(seatHeader);
+      
+      const seatMapContainer = document.createElement('div');
+      seatMapContainer.id = 'seat-map-container';
+      seatMapContainer.className = 'seat-map-container';
+      seatSection.appendChild(seatMapContainer);
 
-    main.appendChild(seatSection);
+      main.appendChild(seatSection);
 
-    // Create reservations section
-    const reservationsSection = document.createElement('section');
-    reservationsSection.className = 'dashboard__section dashboard__section--reservations';
-    
-    const reservationsHeader = document.createElement('div');
-    reservationsHeader.className = 'section__header';
-    
-    const reservationsTitle = document.createElement('h2');
-    reservationsTitle.className = 'section__title';
-    reservationsTitle.textContent = 'My Reservations';
-    reservationsHeader.appendChild(reservationsTitle);
-    
-    reservationsSection.appendChild(reservationsHeader);
-    
-    const reservationsContainer = document.createElement('div');
-    reservationsContainer.id = 'reservations-container';
-    reservationsContainer.className = 'reservations-container';
-    reservationsSection.appendChild(reservationsContainer);
+      // Create reservations section
+      const reservationsSection = document.createElement('section');
+      reservationsSection.className = 'dashboard__section dashboard__section--reservations';
+      
+      const reservationsHeader = document.createElement('div');
+      reservationsHeader.className = 'section__header';
+      
+      const reservationsTitle = document.createElement('h2');
+      reservationsTitle.className = 'section__title';
+      reservationsTitle.textContent = 'My Reservations';
+      reservationsHeader.appendChild(reservationsTitle);
+      
+      reservationsSection.appendChild(reservationsHeader);
+      
+      const reservationsContainer = document.createElement('div');
+      reservationsContainer.id = 'reservations-container';
+      reservationsContainer.className = 'reservations-container';
+      reservationsSection.appendChild(reservationsContainer);
 
-    main.appendChild(reservationsSection);
+      main.appendChild(reservationsSection);
 
-    dashboard.appendChild(main);
-    this.container.appendChild(dashboard);
+      dashboard.appendChild(main);
+      this.container.appendChild(dashboard);
 
-    // Load data
-    await this.loadSeatMap();
-    await this.loadReservations();
+      // Load data
+      await this.loadSeatMap();
+      await this.loadReservations();
+    } catch (error) {
+      console.error('Error rendering student dashboard:', error);
+      this.container.innerHTML = '<div class="error-container"><p class="error">Failed to load dashboard. Please try refreshing the page.</p></div>';
+      showToast('Failed to load dashboard', 'error');
+    }
   }
 
   /**
@@ -176,6 +183,10 @@ class StudentDashboardController {
     if (!container) return;
 
     try {
+      // Get global monthly fee from settings
+      const settingsResult = await adminService.getSettings();
+      const monthlyFee = settingsResult.success ? settingsResult.data.settings.defaultMonthlyFee : 600;
+
       const result = await reservationService.getUserReservations(this.currentUser.id);
       
       if (result.success) {
@@ -184,8 +195,9 @@ class StudentDashboardController {
         this.reservationCard.renderList(reservations, container, {
           onCheckIn: (reservationId) => this.handleCheckIn(reservationId),
           onCheckOut: (reservationId) => this.handleCheckOut(reservationId),
-          onCancel: (reservationId) => this.handleCancel(reservationId)
-        });
+          onCancel: (reservationId) => this.handleCancel(reservationId),
+          onSetCustomName: (seatId, currentName) => this.handleSetCustomName(seatId, currentName)
+        }, monthlyFee);
       } else {
         showError(result.error.message);
       }
@@ -199,7 +211,11 @@ class StudentDashboardController {
    * Handle seat click - show reservation modal
    * @param {Object} seat Seat object
    */
-  handleSeatClick(seat) {
+  async handleSeatClick(seat) {
+    // Get global monthly fee from settings
+    const settingsResult = await adminService.getSettings();
+    const monthlyFee = settingsResult.success ? settingsResult.data.settings.defaultMonthlyFee : 600;
+
     // Create reservation form
     const form = document.createElement('form');
     form.className = 'reservation-form';
@@ -209,7 +225,7 @@ class StudentDashboardController {
     seatInfo.className = 'reservation-form__seat-info';
     seatInfo.innerHTML = `
       <p><strong>Seat:</strong> ${seat.label}</p>
-      <p><strong>Monthly Fee:</strong> ₹${seat.monthlyFee || 1500}</p>
+      <p><strong>Monthly Fee:</strong> ₹${monthlyFee}</p>
     `;
     form.appendChild(seatInfo);
 
@@ -262,7 +278,7 @@ class StudentDashboardController {
     
     const feeInfo = document.createElement('small');
     feeInfo.className = 'form__help';
-    feeInfo.innerHTML = `Monthly Fee: ₹${seat.monthlyFee || 1500} per month`;
+    feeInfo.innerHTML = `Monthly Fee: ₹${monthlyFee} per month`;
     
     durationGroup.appendChild(durationLabel);
     durationGroup.appendChild(durationSelect);
@@ -339,7 +355,18 @@ class StudentDashboardController {
 
       if (result.success) {
         modal.hide();
-        showToast('Reservation created successfully!', 'success');
+        showToast('Reservation request submitted! Awaiting admin approval and payment verification.', 'success');
+        
+        // Show info message
+        if (result.data.message) {
+          setTimeout(() => {
+            modal.showAlert(
+              result.data.message,
+              'Reservation Pending',
+              'info'
+            );
+          }, 500);
+        }
         
         // Reload seat map and reservations
         await this.loadSeatMap();
@@ -495,6 +522,94 @@ class StudentDashboardController {
     } catch (error) {
       console.error('No-show check error:', error);
     }
+  }
+
+  /**
+   * Handle setting custom seat name
+   * @param {string} seatId Seat ID
+   * @param {string} currentName Current custom name
+   */
+  async handleSetCustomName(seatId, currentName) {
+    // Create form for custom name
+    const form = document.createElement('form');
+    form.className = 'custom-name-form';
+
+    const formGroup = document.createElement('div');
+    formGroup.className = 'form__group';
+
+    const label = document.createElement('label');
+    label.htmlFor = 'custom-name';
+    label.className = 'form__label';
+    label.textContent = 'Custom Seat Name';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'custom-name';
+    input.name = 'customName';
+    input.className = 'form__input';
+    input.placeholder = 'e.g., My Study Corner';
+    input.value = currentName || '';
+    input.maxLength = 50;
+
+    const help = document.createElement('small');
+    help.className = 'form__help';
+    help.textContent = 'Give your seat a personal name (max 50 characters). Leave empty to use default.';
+
+    formGroup.appendChild(label);
+    formGroup.appendChild(input);
+    formGroup.appendChild(help);
+    form.appendChild(formGroup);
+
+    const errorContainer = document.createElement('div');
+    errorContainer.className = 'form__errors';
+    errorContainer.setAttribute('role', 'alert');
+    form.appendChild(errorContainer);
+
+    const confirmed = await modal.show(
+      'Personalize Your Seat',
+      form,
+      [
+        {
+          text: 'Cancel',
+          className: 'btn btn--secondary',
+          onClick: () => modal.hide()
+        },
+        {
+          text: 'Save',
+          className: 'btn btn--primary',
+          onClick: async () => {
+            const customName = input.value.trim();
+            
+            try {
+              const result = await adminService.updateSeatCustomName(
+                seatId,
+                customName,
+                this.currentUser.id
+              );
+
+              if (result.success) {
+                modal.hide();
+                showToast(
+                  customName 
+                    ? `Seat name updated to "${customName}"` 
+                    : 'Seat name cleared',
+                  'success'
+                );
+                
+                // Reload seat map and reservations
+                await this.loadSeatMap();
+                await this.loadReservations();
+              } else {
+                showError(result.error.message, errorContainer);
+              }
+            } catch (error) {
+              console.error('Set custom name error:', error);
+              showError('Failed to update seat name. Please try again.', errorContainer);
+            }
+          }
+        }
+      ]
+    );
   }
 
   /**

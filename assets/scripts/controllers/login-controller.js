@@ -17,7 +17,7 @@ class LoginController {
    * Initialize the login controller
    * @param {HTMLElement} container Container element
    */
-  init(container) {
+  async init(container) {
     this.container = container;
     this.render();
   }
@@ -26,60 +26,65 @@ class LoginController {
    * Render the login/registration view
    */
   render() {
-    this.container.innerHTML = '';
+    try {
+      this.container.innerHTML = '';
 
-    // Create main login container
-    const loginContainer = document.createElement('div');
-    loginContainer.className = 'login-container';
+      // Create main login container
+      const loginContainer = document.createElement('div');
+      loginContainer.className = 'login-container';
 
-    // Create login card
-    const card = document.createElement('div');
-    card.className = 'login-card';
+      // Create login card
+      const card = document.createElement('div');
+      card.className = 'login-card';
 
-    // Add header
-    const header = document.createElement('div');
-    header.className = 'login-card__header';
-    
-    const title = document.createElement('h2');
-    title.className = 'login-card__title';
-    title.textContent = 'DD_Library';
-    
-    const subtitle = document.createElement('p');
-    subtitle.className = 'login-card__subtitle';
-    subtitle.textContent = this.currentView === 'login' ? 'Sign in to your account' : 'Create a new account';
-    
-    header.appendChild(title);
-    header.appendChild(subtitle);
-    card.appendChild(header);
+      // Add header
+      const header = document.createElement('div');
+      header.className = 'login-card__header';
+      
+      const title = document.createElement('h2');
+      title.className = 'login-card__title';
+      title.textContent = 'DD_Library';
+      
+      const subtitle = document.createElement('p');
+      subtitle.className = 'login-card__subtitle';
+      subtitle.textContent = this.currentView === 'login' ? 'Sign in to your account' : 'Create a new account';
+      
+      header.appendChild(title);
+      header.appendChild(subtitle);
+      card.appendChild(header);
 
-    // Add form
-    const form = this.currentView === 'login' ? this.createLoginForm() : this.createRegisterForm();
-    card.appendChild(form);
+      // Add form
+      const form = this.currentView === 'login' ? this.createLoginForm() : this.createRegisterForm();
+      card.appendChild(form);
 
-    // Add toggle link
-    const toggle = document.createElement('div');
-    toggle.className = 'login-card__toggle';
-    
-    const toggleText = document.createElement('p');
-    toggleText.textContent = this.currentView === 'login' 
-      ? "Don't have an account? " 
-      : "Already have an account? ";
-    
-    const toggleLink = document.createElement('a');
-    toggleLink.href = '#';
-    toggleLink.className = 'login-card__toggle-link';
-    toggleLink.textContent = this.currentView === 'login' ? 'Register' : 'Sign in';
-    toggleLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      this.toggleView();
-    });
-    
-    toggleText.appendChild(toggleLink);
-    toggle.appendChild(toggleText);
-    card.appendChild(toggle);
+      // Add toggle link
+      const toggle = document.createElement('div');
+      toggle.className = 'login-card__toggle';
+      
+      const toggleText = document.createElement('p');
+      toggleText.textContent = this.currentView === 'login' 
+        ? "Don't have an account? " 
+        : "Already have an account? ";
+      
+      const toggleLink = document.createElement('a');
+      toggleLink.href = '#';
+      toggleLink.className = 'login-card__toggle-link';
+      toggleLink.textContent = this.currentView === 'login' ? 'Register' : 'Sign in';
+      toggleLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.toggleView();
+      });
+      
+      toggleText.appendChild(toggleLink);
+      toggle.appendChild(toggleText);
+      card.appendChild(toggle);
 
-    loginContainer.appendChild(card);
-    this.container.appendChild(loginContainer);
+      loginContainer.appendChild(card);
+      this.container.appendChild(loginContainer);
+    } catch (error) {
+      console.error('Error rendering login view:', error);
+      this.container.innerHTML = '<div class="error-container"><p class="error">Failed to load login form. Please refresh the page.</p></div>';
+    }
   }
 
   /**

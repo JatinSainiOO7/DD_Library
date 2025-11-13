@@ -520,6 +520,377 @@ class AdminService {
       };
     }
   }
+
+  /**
+   * Update seat custom name (for students to personalize their occupied seat)
+   * @param {string} seatId Seat ID
+   * @param {string} customName Custom name for the seat
+   * @param {string} userId User ID (to verify ownership)
+   * @returns {Promise<Object>} Result object with success status and data/error
+   */
+  async updateSeatCustomName(seatId, customName, userId) {
+    try {
+      // Get the seat
+      const seat = await seatRepository.findById(seatId);
+      
+      if (!seat) {
+        return {
+          success: false,
+          error: {
+            code: 'SEAT_001',
+            message: 'Seat not found',
+            details: 'The specified seat does not exist'
+          }
+        };
+      }
+
+      // Check if user has an active reservation for this seat
+      const reservations = await storageManager.findBy('reservations', 'userId', userId);
+      const activeReservation = reservations.find(
+        res => res.seatId === seatId && res.status === 'active'
+      );
+
+      if (!activeReservation) {
+        return {
+          success: false,
+          error: {
+            code: 'AUTH_004',
+            message: 'Unauthorized',
+            details: 'You can only set a custom name for your currently occupied seat'
+          }
+        };
+      }
+
+      // Validate custom name length
+      if (customName && customName.length > 50) {
+        return {
+          success: false,
+          error: {
+            code: 'VAL_003',
+            message: 'Custom name too long',
+            details: 'Custom name must be 50 characters or less'
+          }
+        };
+      }
+
+      // Update seat with custom name and occupiedBy
+      await seatRepository.update(seatId, {
+        customName: customName || null,
+        occupiedBy: userId
+      });
+
+      return {
+        success: true,
+        data: { seatId, customName }
+      };
+
+    } catch (error) {
+      console.error('Update seat custom name error:', error);
+      return {
+        success: false,
+        error: {
+          code: error.code || 'DB_001',
+          message: error.message || 'Failed to update seat custom name',
+          details: error.details || error.message
+        }
+      };
+    }
+  }
+
+  /**
+   * Get all approved (assigned) reservations awaiting check-in
+   * @returns {Promise<Object>} Result object with success status and data/error
+   */
+  async getAssignedReservations() {
+    try {
+      if (!this.checkAdminPermission()) {
+        return {
+          success: false,
+          error: {
+            code: 'AUTH_003',
+            message: 'Unauthorized access',
+            details: 'Admin permissions required'
+          }
+        };
+      }
+
+      // Get all approved reservations awaiting check-in
+      const allReservations = storageManager.getCollection('reservations');
+      const assignedReservations = allReservations.filter(
+        res => res.status === 'pending' && res.approvedBy && res.paymentVerified
+      );
+
+      // Enrich with user and seat data
+      const enrichedReservations = await Promise.all(
+        assignedReservations.map(async (reservation) => {
+          const user = storageManager.getById('users', reservation.userId);
+          const seat = await seatRepository.findById(reservation.seatId);
+          
+          return {
+            ...reservation,
+            user,
+            seat
+          };
+        })
+      );
+
+      return {
+        success: true,
+        data: { reservations: enrichedReservations }
+      };
+
+    } catch (error) {
+      console.error('Get assigned reservations error:', error);
+      return {
+        success: false,
+        error: {
+          code: error.code || 'DB_001',
+          message: error.message || 'Failed to get assigned reservations',
+          details: error.details || error.message
+        }
+      };
+    }
+  }
+
+  /**
+   * Get all reservations (for admin dashboard)
+   * @returns {Promise<Object>} Result object with success status and data/error
+   */
+  async getPendingReservations() {
+    try {
+      if (!this.checkAdminPermission()) {
+        return {
+          success: false,
+          error: {
+            code: 'AUTH_003',
+            message: 'Unauthorized access',
+            details: 'Admin permissions required'
+          }
+        };
+      }
+
+      // Get ALL reservations (pending, active, completed, etc.)
+      const allReservations = storageManager.getCollection('reservations');
+      const pendingReservations = allReservations; // Show all reservations
+
+      // Enrich with user and seat data
+      const enrichedReservations = await Promise.all(
+        pendingReservations.map(async (reservation) => {
+          const user = storageManager.getById('users', reservation.userId);
+          const seat = await seatRepository.findById(reservation.seatId);
+          
+          return {
+            ...reservation,
+            user,
+            seat
+          };
+        })
+      );
+
+      return {
+        success: true,
+        data: { reservations: enrichedReservations }
+      };
+
+    } catch (error) {
+      console.error('Get pending reservations error:', error);
+      return {
+        success: false,
+        error: {
+          code: error.code || 'DB_001',
+          message: error.message || 'Failed to get pending reservations',
+          details: error.details || error.message
+        }
+      };
+    }
+  }
+
+  /**
+   * Approve a pending reservation (verify payment and assign seat)
+   * @param {string} reservationId Reservation ID
+   * @param {boolean} paymentVerified Whether payment is verified
+   * @returns {Promise<Object>} Result object with success status and data/error
+   */
+  async approveReservation(reservationId, paymentVerified = true) {
+    try {
+      console.log('approveReservation called with:', { reservationId, paymentVerified });
+      
+      if (!this.checkAdminPermission()) {
+        console.log('Admin permission check failed');
+        return {
+          success: false,
+          error: {
+            code: 'AUTH_003',
+            message: 'Unauthorized access',
+            details: 'Admin permissions required'
+          }
+        };
+      }
+
+      // Get the reservation
+      const reservation = storageManager.getById('reservations', reservationId);
+      console.log('Found reservation:', reservation);
+      
+      if (!reservation) {
+        console.log('Reservation not found');
+        return {
+          success: false,
+          error: {
+            code: 'RES_001',
+            message: 'Reservation not found',
+            details: 'The specified reservation does not exist'
+          }
+        };
+      }
+
+      if (reservation.status !== 'pending') {
+        console.log('Invalid status:', reservation.status);
+        return {
+          success: false,
+          error: {
+            code: 'RES_004',
+            message: 'Invalid reservation status',
+            details: `Only pending reservations can be approved. Current status: ${reservation.status}`
+          }
+        };
+      }
+      
+      // Check if already approved
+      if (reservation.approvedBy) {
+        console.log('Reservation already approved by:', reservation.approvedBy);
+        return {
+          success: false,
+          error: {
+            code: 'RES_005',
+            message: 'Reservation already approved',
+            details: 'This reservation has already been approved'
+          }
+        };
+      }
+
+      // Get current admin user
+      const currentUser = authService.getCurrentUser();
+      console.log('Current admin user:', currentUser);
+
+      // Update reservation status
+      console.log('Updating reservation...');
+      storageManager.update('reservations', reservationId, {
+        status: 'pending', // Still pending until student checks in
+        paymentVerified: paymentVerified,
+        approvedBy: currentUser.id,
+        approvedAt: new Date().toISOString()
+      });
+
+      // Update seat status to reserved
+      console.log('Updating seat status...');
+      await seatRepository.update(reservation.seatId, { 
+        status: 'reserved',
+        occupiedBy: reservation.userId
+      });
+
+      // Update user payment status
+      console.log('Updating user payment status...');
+      storageManager.update('users', reservation.userId, {
+        paymentStatus: paymentVerified ? 'paid' : 'pending',
+        lastPaymentDate: paymentVerified ? new Date().toISOString() : null
+      });
+
+      console.log('Reservation approved successfully:', reservationId);
+
+      return {
+        success: true,
+        data: { 
+          reservationId,
+          message: 'Reservation approved and seat assigned'
+        }
+      };
+
+    } catch (error) {
+      console.error('Approve reservation error:', error);
+      return {
+        success: false,
+        error: {
+          code: error.code || 'DB_001',
+          message: error.message || 'Failed to approve reservation',
+          details: error.details || error.message
+        }
+      };
+    }
+  }
+
+  /**
+   * Reject a pending reservation
+   * @param {string} reservationId Reservation ID
+   * @param {string} reason Rejection reason
+   * @returns {Promise<Object>} Result object with success status and data/error
+   */
+  async rejectReservation(reservationId, reason = '') {
+    try {
+      if (!this.checkAdminPermission()) {
+        return {
+          success: false,
+          error: {
+            code: 'AUTH_003',
+            message: 'Unauthorized access',
+            details: 'Admin permissions required'
+          }
+        };
+      }
+
+      // Get the reservation
+      const reservation = storageManager.getById('reservations', reservationId);
+      
+      if (!reservation) {
+        return {
+          success: false,
+          error: {
+            code: 'RES_001',
+            message: 'Reservation not found',
+            details: 'The specified reservation does not exist'
+          }
+        };
+      }
+
+      if (reservation.status !== 'pending') {
+        return {
+          success: false,
+          error: {
+            code: 'RES_004',
+            message: 'Invalid reservation status',
+            details: 'Only pending reservations can be rejected'
+          }
+        };
+      }
+
+      // Update reservation status to cancelled
+      storageManager.update('reservations', reservationId, {
+        status: 'cancelled',
+        rejectionReason: reason,
+        rejectedAt: new Date().toISOString()
+      });
+
+      console.log('Reservation rejected:', reservationId);
+
+      return {
+        success: true,
+        data: { 
+          reservationId,
+          message: 'Reservation rejected'
+        }
+      };
+
+    } catch (error) {
+      console.error('Reject reservation error:', error);
+      return {
+        success: false,
+        error: {
+          code: error.code || 'DB_001',
+          message: error.message || 'Failed to reject reservation',
+          details: error.details || error.message
+        }
+      };
+    }
+  }
 }
 
 // Export singleton instance

@@ -118,6 +118,18 @@
     font-size: $font-size-sm;
   }
   
+  &__custom-name {
+    font-size: 0.65rem;
+    font-weight: $font-weight-normal;
+    margin-top: 2px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 2px;
+    opacity: 0.9;
+  }
+  
   &__status {
     font-size: $font-size-xs;
     margin-top: $spacing-xs;
@@ -204,12 +216,27 @@
   &__header {
     @include flex-between;
     margin-bottom: $spacing-sm;
+    align-items: flex-start;
+  }
+  
+  &__badges {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    align-items: flex-end;
   }
   
   &__seat-info {
     font-weight: $font-weight-semibold;
     font-size: $font-size-lg;
     color: $color-gray-900;
+  }
+  
+  &__fee {
+    font-size: $font-size-sm;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+    margin-top: $spacing-xs;
   }
   
   &__zone {
@@ -231,6 +258,14 @@
       font-weight: $font-weight-medium;
       color: $color-gray-900;
     }
+  }
+  
+  &__approval-info {
+    margin: $spacing-md 0;
+    padding: $spacing-md;
+    background: linear-gradient(135deg, rgba($color-success, 0.1) 0%, rgba($color-primary, 0.05) 100%);
+    border-left: 4px solid $color-success;
+    border-radius: $radius-md;
   }
   
   &__actions {
@@ -343,5 +378,64 @@
     margin: $spacing-md 0;
     font-size: $font-size-sm;
     color: $color-gray-700;
+  }
+}
+
+
+// Approval Message
+.approval-message {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-md;
+}
+
+.approval-icon {
+  font-size: $font-size-2xl;
+  color: $color-success;
+  flex-shrink: 0;
+}
+
+.approval-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+  
+  strong {
+    color: $color-success;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+  }
+  
+  span {
+    font-size: $font-size-sm;
+    color: $color-gray-700;
+  }
+  
+  .approval-note {
+    font-size: $font-size-xs;
+    color: $color-gray-600;
+    font-style: italic;
+    margin-top: $spacing-xs;
+  }
+}
+
+// Assigned Badge
+.badge--assigned {
+  background-color: rgba($color-success, 0.15);
+  color: darken($color-success, 15%);
+  border: 1px solid rgba($color-success, 0.3);
+  font-weight: $font-weight-semibold;
+  animation: pulse-badge 2s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
   }
 }
